@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 10</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(ellipse at center,#246b34 0%,#0d3818 100%);color:#fff;min-height:100vh;overflow-x:hidden;user-select:none}
+
+/* === SETUP === */
+#setup{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:24px;padding:20px}
+.setup-title{font-size:3.5rem;font-weight:900;letter-spacing:6px;color:#ffd700;text-shadow:0 0 30px rgba(255,215,0,.4),2px 4px 8px rgba(0,0,0,.6)}
+.setup-subtitle{font-size:1rem;color:#9ecfac;letter-spacing:2px;margin-top:-16px}
+.setup-card{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:32px;width:360px}
+.setup-label{font-size:.9rem;color:#ccc;margin-bottom:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.count-row{display:flex;gap:10px;margin-bottom:24px}
+.cnt-btn{flex:1;padding:14px 0;border:2px solid rgba(255,255,255,.25);border-radius:10px;background:transparent;color:#fff;font-size:1.3rem;font-weight:700;cursor:pointer;transition:all .2s}
+.cnt-btn:hover{border-color:#ffd700;color:#ffd700}
+.cnt-btn.active{background:#ffd700;color:#1a3d1f;border-color:#ffd700}
+.start-btn{width:100%;padding:16px;background:#ffd700;color:#1a3d1f;border:none;border-radius:12px;font-size:1.2rem;font-weight:900;cursor:pointer;letter-spacing:2px;transition:transform .1s,box-shadow .1s;box-shadow:0 4px 16px rgba(255,215,0,.3)}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(255,215,0,.5)}
+.start-btn:active{transform:translateY(0)}
+.phase-list{background:rgba(0,0,0,.2);border-radius:12px;padding:20px;width:360px}
+.phase-list-title{font-size:.8rem;font-weight:700;color:#ffd700;letter-spacing:2px;margin-bottom:12px}
+.phase-row{display:flex;gap:8px;font-size:.75rem;color:#bbb;padding:3px 0}
+.phase-num{color:#ffd700;font-weight:700;width:22px;flex-shrink:0}
+
+/* === GAME SCREEN === */
+#game{display:none;flex-direction:column;height:100vh;overflow:hidden}
+#header{background:rgba(0,0,0,.4);border-bottom:1px solid rgba(255,255,255,.1);padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:nowrap;overflow-x:auto}
+.pi{display:flex;flex-direction:column;align-items:center;padding:5px 12px;border-radius:8px;border:2px solid transparent;min-width:90px;transition:border-color .3s,background .3s;flex-shrink:0}
+.pi.active{border-color:#ffd700;background:rgba(255,215,0,.12)}
+.pi.skipped{opacity:.4}
+.pi-name{font-size:.8rem;font-weight:700}
+.pi-phase{font-size:.7rem;color:#ffd700;font-weight:600}
+.pi-score{font-size:.68rem;color:#999}
+.pi-cards{font-size:.65rem;color:#aaa}
+#round-info{margin-left:auto;text-align:right;font-size:.8rem;flex-shrink:0}
+
+/* === TABLE === */
+#table{flex:1;display:flex;gap:10px;padding:10px;overflow:hidden;min-height:0}
+#pile-area{display:flex;flex-direction:column;gap:10px;align-items:center;min-width:80px}
+.pile-lbl{font-size:.65rem;color:#aaa;text-align:center;letter-spacing:1px}
+#laid-area{flex:1;overflow-y:auto;padding:8px;background:rgba(0,0,0,.2);border-radius:10px;border:1px solid rgba(255,255,255,.08)}
+.laid-player{margin-bottom:14px}
+.laid-pname{font-size:.72rem;color:#aaa;margin-bottom:5px;font-weight:600;letter-spacing:.5px}
+.laid-groups{display:flex;flex-wrap:wrap;gap:10px}
+.lg{display:flex;gap:3px;align-items:flex-end;background:rgba(255,255,255,.06);padding:6px 8px;border-radius:8px;border:2px solid rgba(255,255,255,.12);cursor:default;position:relative;transition:border-color .2s,box-shadow .2s}
+.lg.hittable{cursor:pointer}
+.lg.hittable:hover{border-color:rgba(255,255,255,.35)}
+.lg.glowing{border-color:#ffd700!important;box-shadow:0 0 12px rgba(255,215,0,.4)}
+.lg-type{font-size:.6rem;color:#777;margin-left:4px;align-self:flex-end}
+.no-laid{color:#555;font-size:.8rem;text-align:center;padding:30px;line-height:1.8}
+
+/* === PLAYER AREA === */
+#player-area{background:rgba(0,0,0,.3);border-top:1px solid rgba(255,255,255,.1);padding:8px 12px 10px;display:flex;flex-direction:column;gap:6px;min-height:0;flex-shrink:0}
+#phase-bar{display:flex;align-items:center;gap:10px;font-size:.78rem}
+.pbadge{background:#ffd700;color:#1a3d1f;padding:3px 10px;border-radius:12px;font-weight:900;font-size:.78rem;flex-shrink:0}
+.pdesc{color:#bbb;flex:1}
+#turn-msg{font-size:.75rem;font-weight:700;flex-shrink:0}
+#staging{display:flex;gap:10px;min-height:0;align-items:center;flex-wrap:wrap}
+.sg{display:flex;gap:3px;align-items:center;padding:4px 8px;background:rgba(255,255,255,.07);border:1.5px dashed rgba(255,255,255,.3);border-radius:6px;min-height:26px}
+.sg-lbl{font-size:.65rem;color:#999;margin-right:3px;white-space:nowrap}
+.sg.valid{border-color:#2ecc71}
+.sg.invalid{border-color:#e74c3c}
+#hand{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;padding:4px 0;min-height:108px;align-items:flex-end}
+#buttons{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.btn{padding:7px 13px;border:none;border-radius:8px;font-size:.77rem;font-weight:700;cursor:pointer;transition:all .15s;letter-spacing:.3px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-draw{background:#27ae60;color:#fff}
+.btn-draw:hover:not(:disabled){background:#2ecc71}
+.btn-g1{background:#8e44ad;color:#fff}
+.btn-g1:hover:not(:disabled){background:#9b59b6}
+.btn-g2{background:#2471a3;color:#fff}
+.btn-g2:hover:not(:disabled){background:#2980b9}
+.btn-lay{background:#d35400;color:#fff}
+.btn-lay:hover:not(:disabled){background:#e67e22}
+.btn-clr{background:#616a6b;color:#fff}
+.btn-clr:hover:not(:disabled){background:#7f8c8d}
+.btn-disc{background:#922b21;color:#fff}
+.btn-disc:hover:not(:disabled){background:#c0392b}
+.btn-guide{background:rgba(255,255,255,.15);color:#ccc;font-size:.7rem;padding:5px 10px}
+.btn-guide:hover{background:rgba(255,255,255,.25)}
+
+/* === CARDS === */
+.card{width:64px;height:94px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;font-weight:900;font-size:1.4rem;box-shadow:2px 3px 8px rgba(0,0,0,.5);flex-shrink:0;border:2.5px solid rgba(0,0,0,.2);transition:transform .15s,box-shadow .15s}
+.card.sm{width:48px;height:70px;font-size:1rem;border-radius:6px}
+.card.xs{width:38px;height:56px;font-size:.8rem;border-radius:5px}
+.card:hover:not(.no-hover){transform:translateY(-4px)}
+.card.sel{transform:translateY(-14px)!important;box-shadow:0 10px 20px rgba(255,215,0,.7)!important;border-color:#ffd700!important;z-index:10}
+.card.staged{opacity:.45;cursor:not-allowed;transform:none!important}
+.card-back{background:#1a3a7c;background-image:repeating-linear-gradient(45deg,transparent,transparent 5px,rgba(255,255,255,.04) 5px,rgba(255,255,255,.04) 10px);cursor:pointer;border-color:#243f7c}
+.card-back:hover{transform:translateY(-2px)}
+.r{background:#fff;color:#c0392b;border-color:#e74c3c}
+.b{background:#fff;color:#1a6ba0;border-color:#2980b9}
+.y{background:#fff;color:#d35400;border-color:#e67e22}
+.g{background:#fff;color:#1e8449;border-color:#27ae60}
+.wild{background:linear-gradient(135deg,#e74c3c 0%,#e67e22 33%,#27ae60 66%,#2980b9 100%);color:#fff;border-color:#ffd700;text-shadow:1px 1px 3px rgba(0,0,0,.6)}
+.skip-card{background:#fff;color:#7f8c8d;border-color:#95a5a6}
+.ctop{position:absolute;top:4px;left:5px;font-size:.55rem;font-weight:900;line-height:1}
+.cbot{position:absolute;bottom:4px;right:5px;font-size:.55rem;font-weight:900;transform:rotate(180deg);line-height:1}
+
+/* deck pile visual */
+.deck-pile{width:64px;height:94px;border-radius:8px;border:2px solid rgba(255,255,255,.2);background:#1a3a7c;background-image:repeating-linear-gradient(45deg,transparent,transparent 5px,rgba(255,255,255,.04) 5px,rgba(255,255,255,.04) 10px);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:3px 4px 12px rgba(0,0,0,.5);transition:transform .15s}
+.deck-pile:hover{transform:translateY(-2px)}
+.deck-cnt{font-size:.65rem;font-weight:700;color:rgba(255,255,255,.7);text-align:center;line-height:1.4}
+
+/* === OVERLAYS === */
+#toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);background:rgba(0,0,0,.9);color:#fff;padding:12px 24px;border-radius:10px;font-size:.95rem;font-weight:600;z-index:500;display:none;text-align:center;max-width:340px;backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.1);pointer-events:none}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:600;backdrop-filter:blur(3px)}
+.mbox{background:#162e1b;border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:28px 32px;min-width:300px;max-width:420px;text-align:center}
+.mbox h2{font-size:1.2rem;color:#ffd700;margin-bottom:14px}
+.mbox p{color:#ccc;margin-bottom:18px;line-height:1.6;font-size:.9rem}
+.mbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.mbtn{padding:10px 20px;border:none;border-radius:8px;font-size:.9rem;font-weight:700;cursor:pointer}
+.mbtn-y{background:#ffd700;color:#1a3d1f}
+.mbtn-g{background:#27ae60;color:#fff}
+.mbtn-r{background:#c0392b;color:#fff}
+.mbtn-s{background:#555;color:#fff}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:700;backdrop-filter:blur(4px)}
+.obox{background:#162e1b;border:2px solid rgba(255,215,0,.4);border-radius:20px;padding:36px 48px;text-align:center;max-width:520px;width:90%}
+.obox h1{font-size:2rem;font-weight:900;color:#ffd700;margin-bottom:8px}
+.obox .sub{color:#9ecfac;font-size:.9rem;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;margin-bottom:20px}
+th,td{padding:8px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}
+th{color:#aaa;font-size:.8rem;font-weight:600}
+td{color:#fff;font-size:.9rem}
+td.adv{color:#2ecc71;font-weight:700}
+.obtn{background:#ffd700;color:#1a3d1f;border:none;border-radius:10px;padding:13px 32px;font-size:1rem;font-weight:900;cursor:pointer;letter-spacing:1px;margin:4px}
+.obtn:hover{opacity:.9}
+.obtn.sec{background:#555;color:#fff}
+/* guide modal */
+.guide-table{width:100%;text-align:left;border-collapse:collapse}
+.guide-table td{padding:5px 8px;font-size:.8rem;border-bottom:1px solid rgba(255,255,255,.06)}
+.guide-table td:first-child{color:#ffd700;font-weight:700;width:70px}
+/* log */
+#log{position:fixed;bottom:10px;right:12px;background:rgba(0,0,0,.55);border-radius:6px;padding:5px 10px;font-size:.7rem;color:#aaa;max-width:260px;z-index:100;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* animations */
+@keyframes dealIn{from{transform:translateY(-40px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.deal-anim{animation:dealIn .25s ease-out}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup">
+  <div class="setup-title">PHASE 10</div>
+  <div class="setup-subtitle">THE CLASSIC CARD GAME</div>
+  <div class="setup-card">
+    <div class="setup-label">AI Opponents</div>
+    <div class="count-row">
+      <button class="cnt-btn active" onclick="setCnt(1)">1</button>
+      <button class="cnt-btn" onclick="setCnt(2)">2</button>
+      <button class="cnt-btn" onclick="setCnt(3)">3</button>
+    </div>
+    <button class="start-btn" onclick="startGame()">DEAL CARDS</button>
+  </div>
+  <div class="phase-list">
+    <div class="phase-list-title">THE 10 PHASES</div>
+    <div id="phase-list-content"></div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game">
+  <div id="header"></div>
+  <div id="table">
+    <div id="pile-area">
+      <div class="pile-lbl">DRAW</div>
+      <div class="deck-pile" id="deck-el" onclick="humanDraw('deck')">
+        <div class="deck-cnt" id="deck-cnt">?<br>cards</div>
+      </div>
+      <div class="pile-lbl">DISCARD</div>
+      <div id="disc-el" onclick="humanDraw('discard')"></div>
+    </div>
+    <div id="laid-area"></div>
+  </div>
+  <div id="player-area">
+    <div id="phase-bar">
+      <span class="pbadge" id="pbadge">Phase 1</span>
+      <span class="pdesc" id="pdesc">2 sets of 3</span>
+      <span id="turn-msg"></span>
+    </div>
+    <div id="staging"></div>
+    <div id="hand"></div>
+    <div id="buttons">
+      <button class="btn btn-draw" id="b-draw" onclick="humanDraw('deck')">Draw Card</button>
+      <button class="btn btn-g1" id="b-g1" onclick="stageGroup(0)" disabled>Set Group 1</button>
+      <button class="btn btn-g2" id="b-g2" onclick="stageGroup(1)" disabled>Set Group 2</button>
+      <button class="btn btn-lay" id="b-lay" onclick="humanLayDown()" disabled>Lay Down Phase</button>
+      <button class="btn btn-clr" id="b-clr" onclick="clearStaging()" disabled>Clear</button>
+      <button class="btn btn-disc" id="b-disc" onclick="humanDiscard()" disabled>Discard</button>
+      <button class="btn btn-guide" onclick="showGuide()">Phase Guide</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+<div id="overlay"><div class="obox" id="obox"></div></div>
+<div id="log">Welcome to Phase 10!</div>
+
+<script>
+// ─── CONSTANTS ──────────────────────────────────────────────────────────────
+const PHASES = [
+  { desc: '2 sets of 3',              groups: [{type:'set',count:3},{type:'set',count:3}] },
+  { desc: '1 set of 3 + 1 run of 4', groups: [{type:'set',count:3},{type:'run',count:4}] },
+  { desc: '1 set of 4 + 1 run of 4', groups: [{type:'set',count:4},{type:'run',count:4}] },
+  { desc: '1 run of 7',               groups: [{type:'run',count:7}] },
+  { desc: '1 run of 8',               groups: [{type:'run',count:8}] },
+  { desc: '1 run of 9',               groups: [{type:'run',count:9}] },
+  { desc: '2 sets of 4',              groups: [{type:'set',count:4},{type:'set',count:4}] },
+  { desc: '7 cards of one color',     groups: [{type:'color',count:7}] },
+  { desc: '1 set of 5 + 1 set of 2', groups: [{type:'set',count:5},{type:'set',count:2}] },
+  { desc: '1 set of 5 + 1 set of 3', groups: [{type:'set',count:5},{type:'set',count:3}] },
+];
+const COLOR_CLASS = { red:'r', blue:'b', yellow:'y', green:'g' };
+const COLOR_NAMES = ['red','blue','yellow','green'];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let G = {}; // game state
+let U = {}; // UI state
+
+// ─── SETUP UI ────────────────────────────────────────────────────────────────
+let numAI = 1;
+function setCnt(n) {
+  numAI = n;
+  document.querySelectorAll('.cnt-btn').forEach((b,i) => b.classList.toggle('active', i+1===n));
+}
+
+(function buildPhaseList() {
+  const el = document.getElementById('phase-list-content');
+  el.innerHTML = PHASES.map((p,i) =>
+    `<div class="phase-row"><span class="phase-num">${i+1}.</span><span>${p.desc}</span></div>`
+  ).join('');
+})();
+
+// ─── DECK ────────────────────────────────────────────────────────────────────
+let cardId = 0;
+function mkCard(type, value, color) {
+  return { id: cardId++, type, value, color };
+}
+
+function createDeck() {
+  cardId = 0;
+  const cards = [];
+  for (const color of COLOR_NAMES)
+    for (let v = 1; v <= 12; v++) {
+      cards.push(mkCard('number', v, color));
+      cards.push(mkCard('number', v, color));
+    }
+  for (let i = 0; i < 8; i++) cards.push(mkCard('wild', null, null));
+  for (let i = 0; i < 4; i++) cards.push(mkCard('skip', null, null));
+  return cards;
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function cardScore(c) {
+  if (c.type === 'wild') return 25;
+  if (c.type === 'skip') return 15;
+  return c.value >= 10 ? 10 : c.value;
+}
+
+function cardLabel(c) {
+  if (c.type === 'wild') return 'Wild';
+  if (c.type === 'skip') return 'Skip';
+  return `${c.value}`;
+}
+
+// ─── PHASE VALIDATION ────────────────────────────────────────────────────────
+function isValidSet(cards) {
+  const nat = cards.filter(c => c.type === 'number');
+  if (nat.length === 0) return cards.length > 0;
+  const v = nat[0].value;
+  return nat.every(c => c.value === v);
+}
+
+function isValidRun(cards) {
+  const wilds = cards.filter(c => c.type === 'wild');
+  const nat = cards.filter(c => c.type === 'number').sort((a,b) => a.value - b.value);
+  if (nat.length === 0) return cards.length > 0;
+  for (let i = 1; i < nat.length; i++) if (nat[i].value === nat[i-1].value) return false;
+  const minN = nat[0].value, maxN = nat[nat.length-1].value;
+  const span = maxN - minN + 1;
+  const gaps = span - nat.length;
+  if (wilds.length < gaps) return false;
+  const extra = wilds.length - gaps;
+  return extra <= (minN - 1) + (12 - maxN);
+}
+
+function isValidColor(cards) {
+  const nat = cards.filter(c => c.type === 'number');
+  if (nat.length === 0) return cards.length > 0;
+  const col = nat[0].color;
+  return nat.every(c => c.color === col);
+}
+
+function isValidGroup(cards, type) {
+  if (type === 'set')   return isValidSet(cards);
+  if (type === 'run')   return isValidRun(cards);
+  if (type === 'color') return isValidColor(cards);
+  return false;
+}
+
+function combIndices(n, k, result=[], cur=[], start=0) {
+  if (cur.length === k) { result.push([...cur]); return result; }
+  for (let i = start; i < n; i++) { cur.push(i); combIndices(n, k, result, cur, i+1); cur.pop(); }
+  return result;
+}
+
+function findArrangement(cards, phaseNum) {
+  const phase = PHASES[phaseNum - 1];
+  const total = phase.groups.reduce((s,g) => s + g.count, 0);
+  if (cards.length < total) return null;
+
+  if (phase.groups.length === 1) {
+    const g = phase.groups[0];
+    for (const idxs of combIndices(cards.length, g.count)) {
+      const sub = idxs.map(i => cards[i]);
+      if (isValidGroup(sub, g.type)) return [sub];
+    }
+    return null;
+  }
+
+  if (phase.groups.length === 2) {
+    const [g1, g2] = phase.groups;
+    for (const idxs1 of combIndices(cards.length, g1.count)) {
+      const sub1 = idxs1.map(i => cards[i]);
+      if (!isValidGroup(sub1, g1.type)) continue;
+      const rest = cards.filter((_,i) => !idxs1.includes(i));
+      if (rest.length < g2.count) continue;
+      for (const idxs2 of combIndices(rest.length, g2.count)) {
+        const sub2 = idxs2.map(i => rest[i]);
+        if (isValidGroup(sub2, g2.type)) return [sub1, sub2];
+      }
+    }
+    return null;
+  }
+  return null;
+}
+
+// ─── HIT LOGIC ───────────────────────────────────────────────────────────────
+function canHit(card, group) {
+  if (card.type === 'skip') return false;
+  if (card.type === 'wild') return true;
+  if (group.type === 'set') {
+    const v = group.cards.find(c => c.type === 'number')?.value;
+    return v == null || card.value === v;
+  }
+  if (group.type === 'run') {
+    const nat = group.cards.filter(c => c.type === 'number').sort((a,b) => a.value - b.value);
+    if (nat.length === 0) return true;
+    const mn = nat[0].value, mx = nat[nat.length-1].value;
+    return (card.value === mn - 1 && mn > 1) || (card.value === mx + 1 && mx < 12);
+  }
+  if (group.type === 'color') {
+    const col = group.cards.find(c => c.type === 'number')?.color;
+    return col == null || card.color === col;
+  }
+  return false;
+}
+
+// ─── GAME INIT ───────────────────────────────────────────────────────────────
+function startGame() {
+  const n = numAI + 1;
+  const names = ['You', 'Alex', 'Blake', 'Casey'];
+  G = {
+    deck: [], discard: [],
+    players: Array.from({length: n}, (_,i) => ({
+      name: names[i], isAI: i > 0,
+      hand: [], phase: 1, score: 0,
+      laidDown: null, doneThisRound: false, skipped: false, roundScore: 0
+    })),
+    cur: 0, round: 1,
+    state: 'draw', // 'draw','action','ai','round-over','game-over'
+  };
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('game').style.display = 'flex';
+  dealRound();
+}
+
+function dealRound() {
+  G.deck = shuffle(createDeck());
+  G.discard = [];
+  for (const p of G.players) {
+    p.hand = []; p.laidDown = null; p.doneThisRound = false; p.skipped = false; p.roundScore = 0;
+  }
+  for (let i = 0; i < 10; i++) for (const p of G.players) p.hand.push(G.deck.pop());
+  let start = G.deck.pop();
+  while (start.type === 'skip') { G.deck.unshift(start); start = G.deck.pop(); }
+  G.discard.push(start);
+
+  U = { sel: [], stage: [[],[]], aiTimer: null };
+  G.cur = 0; G.state = 'draw';
+  log(`Round ${G.round} — Good luck!`);
+  render();
+}
+
+function reshuffleIfNeeded() {
+  if (G.deck.length > 0) return;
+  if (G.discard.length <= 1) return;
+  const top = G.discard.pop();
+  G.deck = shuffle([...G.discard]);
+  G.discard = [top];
+  log('Deck reshuffled from discard pile.');
+}
+
+// ─── TURN MANAGEMENT ─────────────────────────────────────────────────────────
+function nextTurn() {
+  U.sel = []; U.stage = [[],[]];
+  let next = (G.cur + 1) % G.players.length;
+  let checked = 0;
+  while (checked < G.players.length) {
+    if (!G.players[next].skipped) break;
+    G.players[next].skipped = false;
+    log(`${G.players[next].name} was skipped!`);
+    next = (next + 1) % G.players.length;
+    checked++;
+  }
+  G.cur = next; G.state = 'draw';
+  render();
+  if (G.players[next].isAI) setTimeout(aiTurn, 900);
+}
+
+function endRound(winner) {
+  for (const p of G.players) {
+    p.roundScore = p.hand.reduce((s,c) => s + cardScore(c), 0);
+    p.score += p.roundScore;
+    if (p.doneThisRound) p.phase++;
+  }
+  const gameOver = G.players.some(p => p.phase > 10);
+  G.state = gameOver ? 'game-over' : 'round-over';
+  render();
+  showRoundOver(winner, gameOver);
+}
+
+function checkOut(player) {
+  if (player.hand.length === 0) { endRound(player); return true; }
+  return false;
+}
+
+// ─── HUMAN ACTIONS ───────────────────────────────────────────────────────────
+function humanDraw(src) {
+  if (G.state !== 'draw' || G.players[G.cur].isAI) return;
+  const p = G.players[G.cur];
+  if (src === 'discard') {
+    if (G.discard.length === 0) return;
+    const top = G.discard[G.discard.length - 1];
+    if (top.type === 'skip') { toast("Can't draw a Skip from the discard pile!"); return; }
+    p.hand.push(G.discard.pop());
+    log('You drew from the discard pile.');
+  } else {
+    reshuffleIfNeeded();
+    if (G.deck.length === 0) { toast('No cards left to draw!'); return; }
+    p.hand.push(G.deck.pop());
+    log('You drew from the deck.');
+  }
+  G.state = 'action'; U.sel = []; render();
+}
+
+function humanDiscard() {
+  if (G.state !== 'action' || G.players[G.cur].isAI) return;
+  if (U.sel.length !== 1) { toast('Select exactly 1 card to discard.'); return; }
+  const card = U.sel[0];
+  if (card.type === 'skip') { showSkipModal(card); return; }
+  doDiscard(card, -1);
+}
+
+function doDiscard(card, skipTarget) {
+  const p = G.players[G.cur];
+  const idx = p.hand.indexOf(card);
+  if (idx < 0) return;
+  p.hand.splice(idx, 1);
+  G.discard.push(card);
+  U.sel = []; U.stage = [[],[]];
+  if (skipTarget >= 0) {
+    G.players[skipTarget].skipped = true;
+    log(`You used a Skip on ${G.players[skipTarget].name}!`);
+  } else {
+    log(`You discarded ${cardLabel(card)}.`);
+  }
+  if (checkOut(p)) return;
+  nextTurn();
+}
+
+function humanLayDown() {
+  if (G.state !== 'action' || G.players[G.cur].isAI) return;
+  const p = G.players[G.cur];
+  if (p.laidDown) { toast("You already laid down your phase this round!"); return; }
+
+  const phase = PHASES[p.phase - 1];
+  let arrangement = null;
+
+  // Try staged groups first
+  const s0 = U.stage[0], s1 = U.stage[1];
+  if (phase.groups.length === 2 && s0.length === phase.groups[0].count && s1.length === phase.groups[1].count) {
+    if (isValidGroup(s0, phase.groups[0].type) && isValidGroup(s1, phase.groups[1].type))
+      arrangement = [s0, s1];
+  } else if (phase.groups.length === 1 && s0.length === phase.groups[0].count) {
+    if (isValidGroup(s0, phase.groups[0].type)) arrangement = [s0];
+  }
+
+  // Fall back to auto-detect from all staged + selected
+  if (!arrangement) {
+    const all = [...new Set([...s0, ...s1, ...U.sel])];
+    arrangement = findArrangement(all, p.phase);
+  }
+
+  if (!arrangement) {
+    toast("Those cards don't form a valid phase yet!");
+    return;
+  }
+
+  const flat = arrangement.flat();
+  for (const c of flat) { const i = p.hand.indexOf(c); if (i >= 0) p.hand.splice(i, 1); }
+  p.laidDown = { groups: arrangement.map((cards, i) => ({ type: phase.groups[i].type, cards: [...cards] })) };
+  p.doneThisRound = true;
+  U.sel = []; U.stage = [[],[]];
+  log(`You laid down Phase ${p.phase}!`);
+  if (checkOut(p)) return;
+  render();
+}
+
+function stageGroup(idx) {
+  if (U.sel.length === 0) return;
+  U.stage[idx] = [...U.sel];
+  U.sel = [];
+  render();
+}
+
+function clearStaging() {
+  U.stage = [[],[]]; U.sel = []; render();
+}
+
+function humanHit(pi, gi) {
+  if (G.state !== 'action' || G.players[G.cur].isAI) return;
+  const me = G.players[0];
+  if (!me.laidDown) { toast('Lay down your own phase first!'); return; }
+  if (U.sel.length !== 1) { toast('Select exactly 1 card to add.'); return; }
+  const card = U.sel[0];
+  const group = G.players[pi].laidDown.groups[gi];
+  if (!canHit(card, group)) { toast("That card can't be added there!"); return; }
+  const idx = me.hand.indexOf(card);
+  if (idx < 0) return;
+  me.hand.splice(idx, 1);
+  group.cards.push(card);
+  U.sel = [];
+  log(`You added ${cardLabel(card)} to ${G.players[pi].name}'s group!`);
+  if (checkOut(me)) return;
+  render();
+}
+
+function selectCard(id) {
+  if (G.state !== 'action' || G.players[G.cur].isAI) return;
+  const p = G.players[G.cur];
+  const card = p.hand.find(c => c.id === id);
+  if (!card) return;
+  if (U.stage.flat().includes(card)) return;
+  const idx = U.sel.indexOf(card);
+  if (idx >= 0) U.sel.splice(idx, 1); else U.sel.push(card);
+  render();
+}
+
+// ─── AI ──────────────────────────────────────────────────────────────────────
+function aiTurn() {
+  if (G.state !== 'draw') return;
+  const ai = G.players[G.cur];
+  if (!ai.isAI) return;
+  G.state = 'ai'; render();
+
+  // Draw
+  const top = G.discard[G.discard.length - 1];
+  if (top && top.type !== 'skip' && aiWantDiscard(top, ai)) {
+    ai.hand.push(G.discard.pop());
+    log(`${ai.name} drew from the discard pile.`);
+  } else {
+    reshuffleIfNeeded();
+    if (G.deck.length > 0) { ai.hand.push(G.deck.pop()); log(`${ai.name} drew a card.`); }
+  }
+  render();
+
+  setTimeout(() => {
+    // Lay down phase
+    if (!ai.laidDown) {
+      const arr = findArrangement(ai.hand, ai.phase);
+      if (arr) {
+        const phase = PHASES[ai.phase - 1];
+        const flat = arr.flat();
+        for (const c of flat) { const i = ai.hand.indexOf(c); if (i >= 0) ai.hand.splice(i, 1); }
+        ai.laidDown = { groups: arr.map((cards, i) => ({ type: phase.groups[i].type, cards: [...cards] })) };
+        ai.doneThisRound = true;
+        log(`${ai.name} laid down Phase ${ai.phase}!`);
+        render();
+        if (checkOut(ai)) return;
+      }
+    }
+
+    // Hit
+    if (ai.laidDown) {
+      let changed = true;
+      while (changed && ai.hand.length > 0) {
+        changed = false;
+        outer:
+        for (let pi = 0; pi < G.players.length; pi++) {
+          if (!G.players[pi].laidDown) continue;
+          for (let gi = 0; gi < G.players[pi].laidDown.groups.length; gi++) {
+            const group = G.players[pi].laidDown.groups[gi];
+            for (let ci = ai.hand.length - 1; ci >= 0; ci--) {
+              if (canHit(ai.hand[ci], group)) {
+                const c = ai.hand.splice(ci, 1)[0];
+                group.cards.push(c);
+                changed = true;
+                if (ai.hand.length === 0) { render(); if (checkOut(ai)) return; break outer; }
+              }
+            }
+          }
+        }
+      }
+    }
+    if (checkOut(ai)) return;
+
+    // Discard
+    const disc = aiPickDiscard(ai);
+    const di = ai.hand.indexOf(disc);
+    if (di >= 0) ai.hand.splice(di, 1);
+    G.discard.push(disc);
+    if (disc.type === 'skip') {
+      // Target human
+      const target = G.players.find(p => !p.isAI);
+      if (target) { target.skipped = true; log(`${ai.name} skipped ${target.name}!`); }
+    } else {
+      log(`${ai.name} discarded ${cardLabel(disc)}.`);
+    }
+    render();
+    if (checkOut(ai)) return;
+    G.state = 'draw';
+    nextTurn();
+  }, 700);
+}
+
+function aiWantDiscard(card, ai) {
+  if (card.type === 'wild') return true;
+  const phase = PHASES[ai.phase - 1];
+  for (const g of phase.groups) {
+    if (g.type === 'set') {
+      const cnt = ai.hand.filter(c => c.type === 'number' && c.value === card.value).length;
+      if (cnt >= 1) return true;
+    }
+    if (g.type === 'run') {
+      const vals = ai.hand.filter(c => c.type === 'number').map(c => c.value);
+      if (vals.some(v => Math.abs(v - card.value) <= 2)) return true;
+    }
+    if (g.type === 'color') {
+      const cnt = ai.hand.filter(c => c.type === 'number' && c.color === card.color).length;
+      if (cnt >= 2) return true;
+    }
+  }
+  return false;
+}
+
+function aiPickDiscard(ai) {
+  if (ai.laidDown) {
+    // Discard cards that can't hit anything — prefer high-score cards
+    const useless = ai.hand.filter(c => {
+      if (c.type === 'wild') return false;
+      return !G.players.some(p => p.laidDown &&
+        p.laidDown.groups.some(g => canHit(c, g)));
+    });
+    if (useless.length > 0) {
+      useless.sort((a,b) => cardScore(b) - cardScore(a));
+      return useless[0];
+    }
+    ai.hand.sort((a,b) => cardScore(b) - cardScore(a));
+    return ai.hand[0];
+  }
+
+  // Score each card for phase usefulness
+  const phase = PHASES[ai.phase - 1];
+  const scored = ai.hand.map(c => {
+    if (c.type === 'wild') return { c, s: 1000 };
+    if (c.type === 'skip') return { c, s: 5 }; // skip is tactical but can discard
+    let best = 0;
+    for (const g of phase.groups) {
+      if (g.type === 'set') {
+        const cnt = ai.hand.filter(x => x.type === 'number' && x.value === c.value).length;
+        best = Math.max(best, cnt * 20);
+      }
+      if (g.type === 'run') {
+        const vals = new Set(ai.hand.filter(x => x.type === 'number').map(x => x.value));
+        let streak = 0;
+        for (let v = c.value - 4; v <= c.value + 4; v++) if (vals.has(v)) streak++;
+        best = Math.max(best, streak * 10);
+      }
+      if (g.type === 'color') {
+        const cnt = ai.hand.filter(x => x.type === 'number' && x.color === c.color).length;
+        best = Math.max(best, cnt * 15);
+      }
+    }
+    return { c, s: best };
+  });
+  scored.sort((a,b) => a.s - b.s);
+  return scored[0].c;
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render() {
+  renderHeader();
+  renderPiles();
+  renderLaid();
+  renderPlayerArea();
+}
+
+function renderHeader() {
+  const el = document.getElementById('header');
+  el.innerHTML = '';
+  for (let i = 0; i < G.players.length; i++) {
+    const p = G.players[i];
+    const d = document.createElement('div');
+    d.className = 'pi' + (i === G.cur ? ' active' : '') + (p.skipped ? ' skipped' : '');
+    const ph = p.phase > 10 ? '✓ Done' : `Phase ${p.phase}${p.laidDown ? ' ✓' : ''}`;
+    d.innerHTML = `<div class="pi-name">${p.name}${p.isAI?' 🤖':''}</div>
+      <div class="pi-phase">${ph}</div>
+      <div class="pi-score">Score: ${p.score}</div>
+      <div class="pi-cards">${p.hand.length} cards</div>`;
+    el.appendChild(d);
+  }
+  const ri = document.createElement('div');
+  ri.id = 'round-info';
+  ri.innerHTML = `<div style="color:#ffd700;font-weight:900">Round ${G.round}</div><div style="color:#999;font-size:.7rem">Deck: ${G.deck.length}</div>`;
+  el.appendChild(ri);
+}
+
+function renderPiles() {
+  document.getElementById('deck-cnt').innerHTML = `${G.deck.length}<br>cards`;
+  const canDraw = G.state === 'draw' && !G.players[G.cur].isAI;
+  document.getElementById('deck-el').style.opacity = canDraw ? '1' : '0.7';
+
+  const discEl = document.getElementById('disc-el');
+  if (G.discard.length === 0) {
+    discEl.innerHTML = '<div style="width:64px;height:94px;border-radius:8px;border:2px dashed rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:.65rem;color:#555">Empty</div>';
+  } else {
+    discEl.innerHTML = '';
+    const top = G.discard[G.discard.length - 1];
+    const el = makeCardEl(top);
+    el.classList.add('no-hover');
+    if (canDraw && top.type !== 'skip') { el.style.cursor = 'pointer'; el.classList.remove('no-hover'); }
+    discEl.appendChild(el);
+  }
+}
+
+function renderLaid() {
+  const area = document.getElementById('laid-area');
+  area.innerHTML = '';
+  const me = G.players[0];
+  const canHitNow = G.state === 'action' && G.cur === 0 && !me.isAI && me.laidDown;
+  const sel1 = U.sel.length === 1 ? U.sel[0] : null;
+
+  let any = false;
+  for (let pi = 0; pi < G.players.length; pi++) {
+    const p = G.players[pi];
+    if (!p.laidDown) continue;
+    any = true;
+    const pd = document.createElement('div'); pd.className = 'laid-player';
+    const phNum = p.doneThisRound ? p.phase : p.phase - 1; // show phase they laid down
+    pd.innerHTML = `<div class="laid-pname">${p.name}'s Phase ${p.phase <= 10 ? p.phase : 10}</div>`;
+    const gd = document.createElement('div'); gd.className = 'laid-groups';
+
+    for (let gi = 0; gi < p.laidDown.groups.length; gi++) {
+      const grp = p.laidDown.groups[gi];
+      const gEl = document.createElement('div'); gEl.className = 'lg';
+      if (canHitNow) {
+        gEl.classList.add('hittable');
+        if (sel1 && canHit(sel1, grp)) gEl.classList.add('glowing');
+        gEl.onclick = () => humanHit(pi, gi);
+      }
+      for (const c of grp.cards) {
+        const cel = makeCardEl(c, 'sm');
+        cel.classList.add('no-hover');
+        gEl.appendChild(cel);
+      }
+      const tl = document.createElement('span');
+      tl.className = 'lg-type';
+      tl.textContent = grp.type === 'set' ? 'SET' : grp.type === 'run' ? 'RUN' : 'CLR';
+      gEl.appendChild(tl);
+      gd.appendChild(gEl);
+    }
+    pd.appendChild(gd);
+    area.appendChild(pd);
+  }
+  if (!any) area.innerHTML = '<div class="no-laid">No phases on the table yet.<br>Collect your cards and lay down your phase!</div>';
+}
+
+function renderPlayerArea() {
+  const p = G.players[0];
+  document.getElementById('pbadge').textContent = p.phase > 10 ? 'All Done!' : `Phase ${p.phase}`;
+  document.getElementById('pdesc').textContent = p.phase <= 10 ? PHASES[p.phase-1].desc : '🎉 Completed all phases!';
+
+  const isMyTurn = G.cur === 0 && !p.isAI;
+  const tm = document.getElementById('turn-msg');
+  if (G.state === 'ai' || G.players[G.cur].isAI) {
+    tm.textContent = `⏳ ${G.players[G.cur].name}'s turn…`;
+    tm.style.color = '#aaa';
+  } else if (isMyTurn) {
+    tm.textContent = G.state === 'draw' ? '👆 Your turn — draw a card' : '🃏 Choose your action';
+    tm.style.color = '#ffd700';
+  } else {
+    tm.textContent = '';
+  }
+
+  renderStaging(p);
+  renderHand(p);
+  renderButtons(p, isMyTurn);
+}
+
+function renderStaging(p) {
+  const el = document.getElementById('staging');
+  if (p.laidDown || !PHASES[Math.min(p.phase,10)-1].groups || PHASES[p.phase<=10?p.phase-1:9].groups.length < 2) {
+    el.style.display = 'none'; return;
+  }
+  const hasStage = U.stage[0].length > 0 || U.stage[1].length > 0;
+  if (!hasStage) { el.style.display = 'none'; return; }
+  el.style.display = 'flex'; el.innerHTML = '';
+
+  const phase = PHASES[p.phase - 1];
+  for (let i = 0; i < phase.groups.length; i++) {
+    const g = phase.groups[i];
+    const valid = U.stage[i].length === g.count && isValidGroup(U.stage[i], g.type);
+    const invalid = U.stage[i].length > 0 && !valid;
+    const div = document.createElement('div');
+    div.className = 'sg' + (valid ? ' valid' : invalid ? ' invalid' : '');
+    const lbl = document.createElement('span'); lbl.className = 'sg-lbl';
+    lbl.textContent = `G${i+1}(${g.count}×${g.type}):`;
+    div.appendChild(lbl);
+    for (const c of U.stage[i]) {
+      const cel = makeCardEl(c, 'xs'); cel.classList.add('no-hover'); div.appendChild(cel);
+    }
+    if (U.stage[i].length === 0) {
+      const ph = document.createElement('span');
+      ph.style.cssText = 'font-size:.65rem;color:#555;font-style:italic';
+      ph.textContent = 'empty';
+      div.appendChild(ph);
+    }
+    el.appendChild(div);
+  }
+}
+
+function renderHand(p) {
+  const el = document.getElementById('hand');
+  el.innerHTML = '';
+  const sorted = [...p.hand].sort((a,b) => {
+    const to = {number:0,wild:1,skip:2};
+    if (a.type !== b.type) return to[a.type]-to[b.type];
+    if (a.type==='number') {
+      const co = {red:0,blue:1,yellow:2,green:3};
+      if (a.color !== b.color) return co[a.color]-co[b.color];
+      return a.value - b.value;
+    }
+    return 0;
+  });
+  for (const card of sorted) {
+    const cel = makeCardEl(card);
+    const staged = U.stage.flat().includes(card);
+    if (staged) cel.classList.add('staged');
+    else {
+      if (U.sel.includes(card)) cel.classList.add('sel');
+      cel.onclick = () => selectCard(card.id);
+    }
+    el.appendChild(cel);
+  }
+}
+
+function renderButtons(p, isMyTurn) {
+  const inAct = G.state === 'action' && isMyTurn;
+  const inDrw = G.state === 'draw' && isMyTurn;
+  const phase = p.phase <= 10 ? PHASES[p.phase-1] : null;
+  const two = phase && phase.groups.length === 2;
+
+  document.getElementById('b-draw').disabled = !inDrw;
+  document.getElementById('b-g1').disabled = !inAct || !two || U.sel.length === 0 || !!p.laidDown;
+  document.getElementById('b-g2').disabled = !inAct || !two || U.sel.length === 0 || !!p.laidDown;
+  document.getElementById('b-g1').style.display = two ? '' : 'none';
+  document.getElementById('b-g2').style.display = two ? '' : 'none';
+  document.getElementById('b-clr').disabled = !inAct || (U.stage[0].length === 0 && U.stage[1].length === 0);
+  document.getElementById('b-clr').style.display = two ? '' : 'none';
+  document.getElementById('b-lay').disabled = !inAct || !!p.laidDown;
+  document.getElementById('b-disc').disabled = !inAct || U.sel.length !== 1;
+}
+
+// ─── CARD ELEMENT ────────────────────────────────────────────────────────────
+function makeCardEl(card, size) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  if (size === 'sm') el.classList.add('sm');
+  if (size === 'xs') el.classList.add('xs');
+  if (card.type === 'wild') {
+    el.classList.add('wild');
+    el.innerHTML = `<span>W</span><span class="ctop">W</span><span class="cbot">W</span>`;
+  } else if (card.type === 'skip') {
+    el.classList.add('skip-card');
+    el.innerHTML = `<span style="font-size:1.3em">⊘</span><span class="ctop">S</span><span class="cbot">S</span>`;
+  } else {
+    el.classList.add(COLOR_CLASS[card.color]);
+    el.innerHTML = `<span>${card.value}</span><span class="ctop">${card.value}</span><span class="cbot">${card.value}</span>`;
+  }
+  el.dataset.id = card.id;
+  return el;
+}
+
+// ─── MODALS & TOASTS ─────────────────────────────────────────────────────────
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  el.style.transform = 'translate(-50%,-50%) scale(1)';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.style.display = 'none';
+  }, 2200);
+}
+
+function showSkipModal(card) {
+  const box = document.getElementById('mbox');
+  const targets = G.players.filter((_,i) => i !== G.cur);
+  box.innerHTML = `<h2>Skip a Player</h2><p>Choose which player to skip their next turn:</p><div class="mbtns">
+    ${targets.map(t =>
+      `<button class="mbtn mbtn-r" onclick="doSkip(${G.players.indexOf(t)},${card.id})">${t.name}</button>`
+    ).join('')}
+    <button class="mbtn mbtn-s" onclick="closeModal()">Cancel</button>
+  </div>`;
+  document.getElementById('modal').style.display = 'flex';
+}
+
+function doSkip(pi, cardId) {
+  closeModal();
+  const p = G.players[G.cur];
+  const card = p.hand.find(c => c.id === cardId);
+  if (card) doDiscard(card, pi);
+}
+
+function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+function showRoundOver(winner, gameOver) {
+  const box = document.getElementById('obox');
+  let html = '';
+
+  if (gameOver) {
+    const champs = G.players.filter(p => p.phase > 10);
+    const win = champs.sort((a,b) => a.score - b.score)[0];
+    html += `<h1>🏆 Game Over!</h1><div class="sub">${win.name} completed all 10 phases${champs.length > 1 ? ' with the lowest score' : ''}!</div>`;
+  } else {
+    html += `<h1>Round ${G.round} Over</h1><div class="sub">${winner.name} went out!${winner.doneThisRound ? ` Advances to Phase ${winner.phase+1}!` : ''}</div>`;
+  }
+
+  html += `<table><thead><tr><th>Player</th><th>Phase</th><th>+Score</th><th>Total</th></tr></thead><tbody>`;
+  for (const p of G.players) {
+    const adv = p.doneThisRound;
+    const phText = p.phase > 10 ? '✓' : `${p.phase}${adv ? ' →'+(p.phase+1) : ''}`;
+    html += `<tr><td>${p.name}</td><td class="${adv?'adv':''}">${phText}</td><td>+${p.roundScore}</td><td>${p.score}</td></tr>`;
+  }
+  html += `</tbody></table>`;
+
+  if (gameOver) {
+    html += `<button class="obtn" onclick="location.reload()">Play Again</button>`;
+  } else {
+    html += `<button class="obtn" onclick="nextRound()">Next Round ▶</button>
+             <button class="obtn sec" onclick="location.reload()">New Game</button>`;
+  }
+
+  box.innerHTML = html;
+  document.getElementById('overlay').style.display = 'flex';
+}
+
+function nextRound() {
+  document.getElementById('overlay').style.display = 'none';
+  G.round++;
+  dealRound();
+}
+
+function showGuide() {
+  const box = document.getElementById('mbox');
+  box.innerHTML = `<h2>Phase Guide</h2>
+    <table class="guide-table">
+      ${PHASES.map((p,i) => `<tr><td>Phase ${i+1}</td><td>${p.desc}</td></tr>`).join('')}
+    </table>
+    <div style="margin-top:16px;font-size:.75rem;color:#888;line-height:1.6">
+      <b>Set</b> = same number · <b>Run</b> = consecutive numbers · <b>Color</b> = same color<br>
+      <b>Wild</b> = any card (25 pts) · <b>Skip</b> = skip a player (15 pts)<br>
+      Cards scored at face value; 10–12 = 10 pts each
+    </div>
+    <div class="mbtns" style="margin-top:16px"><button class="mbtn mbtn-s" onclick="closeModal()">Close</button></div>`;
+  document.getElementById('modal').style.display = 'flex';
+}
+
+function log(msg) { document.getElementById('log').textContent = msg; }
+
+// close modal on backdrop click
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
